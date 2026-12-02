@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c111a">
+  <title>鉴衡 · 电商风控台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard">
+        <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+        <span><strong>鉴衡风控台</strong><small>RISK CONTROL</small></span>
+      </a>
+      <nav id="navigation" aria-label="主导航"></nav>
+      <div id="sidebar-footer" class="sidebar-footer"></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><span>工作空间</span><span aria-hidden="true">/</span><strong id="crumb">风控态势大盘</strong></div>
+        <div class="top-controls">
+          <span class="system-status" id="system-status"><i></i>连接中</span>
+          <button id="profile" class="profile" type="button" aria-label="切换工作角色"></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"><p class="loading">正在加载风控台…</p></main>
+    </div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
