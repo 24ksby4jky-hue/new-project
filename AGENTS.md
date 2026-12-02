@@ -1,21 +1,45 @@
 # Repository Guidelines
 
-This guide applies to a newly started workspace. As the project takes shape, update this file with the directories, commands, and conventions contributors can verify in the repository.
-
 ## Project Structure
 
-Keep the initial layout simple. For example, put application or library code in `src/` and tests in `tests/` if those paths fit the chosen framework. Keep assets near the feature that uses them, or use the framework's standard asset directory. Document the main entry point once it exists so contributors know where to start.
+- `src/main.ts`: Fastify HTTP server entrypoint and graceful shutdown.
+- `src/app.ts`: Fastify 5 application factory, middleware (`helmet`, `cors`, `cookie`, `rate-limit`, `static`), auth guards, and `/api/*` routes.
+- `src/config/env.ts`: Zod-validated environment configuration.
+- `src/engine/`: Strongly typed domain logic (`policy.ts`, `engine.ts`, `scenarios.ts`).
+- `src/db/`: PostgreSQL Drizzle schema (`schema.ts`), async `RiskStore` interface (`store.ts`), production PostgreSQL adapter (`pg-store.ts`), local/test SQLite adapter (`sqlite-store.ts`), and migration runner (`migrate.ts`).
+- `src/service/risk-service.ts`: Core async risk decisioning, case workflow, metrics, and audit orchestration.
+- `src/infra/metrics.ts`: Prometheus metrics registry (`/metrics`).
+- `public/`: Frontend workbench static assets served by Fastify.
+- `tests/`: Vitest integration and unit test suite (`tests/risk.test.ts`).
+- `scripts/`: Dataset generator (`build-dataset.ts`) and end-to-end HTTP demo (`demo.ts`).
 
 ## Build and Local Development
 
-When adding the first runnable code, document the required runtime, dependency installation, and the exact commands to build, run, and check the project from the root. Include any required environment variable names with example values. After Git is initialized, use `git status --short` to review changed files and `git diff --check` to check unstaged changes for whitespace errors.
+Requires Node.js >= 24. Copy `.env.example` to `.env` as needed.
+
+```sh
+npm install
+npm run typecheck   # TypeScript strict type checking
+npm run build       # Compile TypeScript to dist/
+npm run dev         # Start dev server with tsx watch
+npm start           # Run compiled dist/main.js
+npm test            # Run Vitest test suite
+npm run demo        # Run end-to-end HTTP demo flow
+npm run db:migrate  # Initialize PostgreSQL schema and triggers (requires DATABASE_URL)
+```
+
+For local PostgreSQL 16 + Redis 7 + App containers:
+
+```sh
+docker compose up -d
+```
 
 ## Coding Style and Testing
 
-Follow the chosen language's standard formatting and the naming conventions in neighboring files. When a formatter or linter is introduced, commit its configuration and document the command contributors should run.
-
-Use the test runner's discovery and naming conventions. Name each test for the behavior it checks, and add a regression case when fixing a bug that existing tests missed. Document the full test command, how to run a single test, and any coverage threshold once one is configured.
+- TypeScript strict mode (`strict: true`, `noUncheckedIndexedAccess: true`) with ESM (`NodeNext` module resolution; use `.js` extensions on relative imports).
+- Use Vitest (`npm test`, or `npx vitest run tests/risk.test.ts` for a single file). Add regression tests for any bug fix or new API behavior.
+- Review changes with `git status --short` and `git diff --check` before committing.
 
 ## Commits and Pull Requests
 
-Use a short, descriptive commit subject such as `Add initial project setup`. Keep each pull request focused. Describe the change, why it matters, and how you verified it. Link the relevant issue when available and include screenshots for visible interface changes when they help reviewers.
+Use a short, descriptive commit subject such as `Migrate backend to TypeScript, Fastify 5, and PostgreSQL`. Keep each pull request focused and document how it was verified.

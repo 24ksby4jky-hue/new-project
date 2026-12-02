@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: risk-console-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: risk
+      POSTGRES_PASSWORD: risk_dev_password
+      POSTGRES_DB: risk_console
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U risk -d risk_console"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: risk-console-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: risk-console-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      RISK_HOST: 0.0.0.0
+      RISK_PORT: 3000
+      DATABASE_URL: postgresql://risk:risk_dev_password@postgres:5432/risk_console
+      REDIS_URL: redis://redis:6379
+      RISK_ASYNC_INGEST: "true"
+      RISK_FAIL_MODE: "open"
+      RISK_DECISION_TIMEOUT_MS: "1500"
+      RISK_DEMO: "1"
+      RISK_SEED: "1"
+      RISK_GATEWAY_TOKEN: demo-ingest-token
+      LOG_LEVEL: info
+    ports:
+      - "3000:3000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: risk-console-worker
+    restart: unless-stopped
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://risk:risk_dev_password@postgres:5432/risk_console
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: info
+
+volumes:
+  pg_data:
+  redis_data:
